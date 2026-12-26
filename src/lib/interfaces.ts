@@ -379,7 +379,7 @@ export interface PaginatedResponse<T> {
   hasMore: boolean;
 }
 
-export interface ValidationError {
+export interface ValidationIssue {
   field: string;
   message: string;
   code?: string;
