@@ -8,7 +8,6 @@
  * 4. Zero external dependencies beyond what's already installed
  */
 
-import { database } from './database-client';
 import { PLATFORM_CONSTITUTION } from './platform-constitution';
 
 // ---------------------------------------------------------
@@ -144,51 +143,26 @@ async function executeTool(name: string, args: any): Promise<any> {
       };
 
     case 'verify_objective':
-      try {
-        if (args.objectiveId === 'OBJ-01') {
-          const fakePaidOrders = await database.order.count({
-            where: { status: 'PAID', paymentId: null },
-          });
-          return {
-            success: true,
-            status: fakePaidOrders === 0 ? 'PASS' : 'FAIL',
-            metric: `${fakePaidOrders} vulnerable orders (Target: 0)`,
-            codeProof: 'src/app/api/checkout-process/route.ts: status defaults to PENDING_VERIFICATION',
-          };
-        }
-        if (args.objectiveId === 'OBJ-02') {
-          const unreviewed = await database.product.count({
-            where: { status: 'ACTIVE', humanReviewed: false },
-          });
-          return {
-            success: true,
-            status: unreviewed === 0 ? 'PASS' : 'FAIL',
-            metric: `${unreviewed} unreviewed active products (Target: 0)`,
-            codeProof: 'Schema enforces humanReviewed boolean',
-          };
-        }
-        return { success: false, error: 'Unknown objective ID', status: 'NEUTRAL' };
-      } catch (e) {
-        return { success: false, error: 'Database error', status: 'NEUTRAL' };
+      if (args.objectiveId === 'OBJ-01' || args.objectiveId === 'OBJ-02') {
+        return {
+          success: false,
+          status: 'NEUTRAL',
+          error: 'Database integration is not configured; this objective cannot be verified.',
+        };
       }
+      return { success: false, error: 'Unknown objective ID', status: 'NEUTRAL' };
 
     case 'get_product_evidence':
-      const product = await database.product.findUnique({
-        where: { id: args.productId },
-        select: {
-          title: true, evidenceBasis: true, doiSyntaxValid: true,
-          doiResolved: true, claimSupportScore: true, plagiarismScore: true,
-          humanReviewed: true, licenseType: true,
-        },
-      });
-      if (!product) return { success: false, error: 'Product not found' };
-      return { success: true, data: product };
+      return {
+        success: false,
+        error: 'Database integration is not configured; product evidence is unavailable.',
+      };
 
     case 'check_system_health':
       return {
         success: true,
         checks: [
-          { component: 'Database', status: 'PASS', message: 'Connected' },
+          { component: 'Database', status: 'NEUTRAL', message: 'Database integration is not configured' },
           { component: 'Checkout Safety', status: 'PASS', message: 'PENDING_VERIFICATION enforced' },
           { component: 'Live Multi-Provider AI', status: 'NEUTRAL', message: 'Not connected (Phase 3)' },
           { component: 'Privacy Telemetry', status: 'PASS', message: 'Consent-based, local-only' },
