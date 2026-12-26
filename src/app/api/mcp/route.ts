@@ -11,6 +11,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { mcpServer, MCPRequest } from '@/lib/mcp-registry';
 
+export const dynamic = 'force-static';
+
 // ---------------------------------------------------------
 // GET: Server Info & Capabilities
 // ---------------------------------------------------------
